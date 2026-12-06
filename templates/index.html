@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CHATGA LUDO - 2P & 4P Games</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #1e293b;
+    --card2: #0f172a;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --blue: #3b82f6;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { background: radial-gradient(circle at top, #1e1b4b, #090d16); color: var(--text); min-height: 100vh; padding-bottom: 30px; }
+  .hidden { display: none !important; }
+  .top-bar { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+  .brand { font-size: 18px; font-weight: 900; background: linear-gradient(90deg, #facc15, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.5px; }
+  .coin-pill { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 800; font-size: 13px; padding: 6px 12px; border-radius: 20px; cursor: pointer; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35); }
+  .card { background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14.5px; font-weight: 800; cursor: pointer; transition: 0.15s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold { background: linear-gradient(135deg, #facc15, #ea580c); color: #000; }
+  .btn-green { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+  .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+  .btn-dark { background: #0f172a; color: #f8fafc; border: 1px solid var(--border); }
+  input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 14.5px; margin-bottom: 10px; outline: none; }
+  .promo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px; }
+  .promo-card { border-radius: 14px; padding: 11px; text-decoration: none; display: block; border: 1px solid rgba(255,255,255,0.12); }
+  .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px; }
+  .g-card { background: linear-gradient(145deg, #1e293b, #0f172a); border: 1.5px solid #334155; border-radius: 16px; padding: 14px 10px; text-align: center; cursor: pointer; position: relative; overflow: hidden; }
+  .g-card:hover { border-color: var(--gold); }
+  .g-icon { font-size: 36px; margin-bottom: 6px; display: block; }
+  .g-tag { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 10px; background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .arena-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
+  .a-pill { padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; text-align: center; border: 1.5px solid transparent; }
+  .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .modal-box { background: #1e293b; border: 1px solid #475569; width: 100%; max-width: 440px; border-radius: 20px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+  canvas { display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); touch-action: none; }
+</style>
+</head>
+<body>
+<!-- Auth Screen -->
+<div id="authScreen" class="hidden" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px;">
+  <div class="modal-box" style="max-width:380px; text-align:center;">
+    <div style="font-size:48px; margin-bottom:6px;">👑</div>
+    <h1 class="brand" style="font-size:26px; margin-bottom:4px;">CHATGA LUDO</h1>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:16px;">রাউজান • রাঙ্গুনিয়া • খাগড়াছড়ি • কক্সবাজার এরিনা</p>
+    <input type="text" id="authName" class="hidden" placeholder="আপনার গেমিং নাম লিখুন">
+    <input type="tel" id="authPhone" placeholder="১১ ডিজিটের মোবাইল নম্বর">
+    <input type="password" id="authPin" placeholder="৪ সংখ্যার গোপন PIN">
+    <button class="btn btn-gold" onclick="submitAuth()">গেমে প্রবেশ করুন ➔</button>
+    <p id="toggleAuthTxt" style="margin-top:14px; font-size:13px; color:#fbbf24; font-weight:700; cursor:pointer;" onclick="toggleAuthMode()">নতুন অ্যাকাউন্ট খুলুন (১০ কয়েন ফ্রি!)</p>
+  </div>
+</div>
+
+<!-- Main Lobby Screen -->
+<div id="lobbyScreen" class="hidden">
+  <div class="top-bar">
+    <div>
+      <div class="brand">👑 CHATGA LUDO</div>
+      <div style="font-size:11px; color:var(--muted);"><span id="pName">Player</span> (<span id="pId"></span>) • 🏆 <span id="pWins">0</span></div>
+    </div>
+    <div class="coin-pill" onclick="openModal('storeModal')">🪙 <span id="pCoins">0</span> +</div>
+  </div>
+
+  <!-- Chattogram 4 Arenas Banner -->
+  <div class="card" style="padding:12px;">
+    <div style="font-size:12px; color:#fbbf24; font-weight:800; text-align:center;">🏟 বৃহত্তর চট্টগ্রাম এরিনা চ্যাম্পিয়নশিপ</div>
+    <div class="arena-pills">
+      <div class="a-pill" style="background:rgba(239,68,68,0.2); border-color:#ef4444; color:#fca5a5;">🔴 রাউজান</div>
+      <div class="a-pill" style="background:rgba(34,197,94,0.2); border-color:#22c55e; color:#86efac;">🟢 রাঙ্গুনিয়া</div>
+      <div class="a-pill" style="background:rgba(234,179,8,0.2); border-color:#eab308; color:#fde047;">🟡 খাগড়াছড়ি</div>
+      <div class="a-pill" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd;">🔵 কক্সবাজার</div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button class="btn btn-gold" style="padding:9px; font-size:12.5px;" onclick="openModal('storeModal')">🛒 Online Coin Store</button>
+      <button class="btn btn-dark" style="padding:9px; font-size:12.5px;" onclick="openModal('onlineJoinModal')">🌐 Join Online Room</button>
+    </div>
+  </div>
+
+  <!-- 5 Games Selection Grid -->
+  <div style="padding:0 14px; font-size:14px; font-weight:800; color:#e2e8f0;">🎮 পছন্দের গেম সিলেক্ট করুন (Offline Free / Online):</div>
+  <div class="game-grid">
+    <div class="g-card" onclick="selectGame('ludo')">
+      <span class="g-tag">1-4 Player</span>
+      <span class="g-icon">🎲</span>
+      <div style="font-weight:800; font-size:15px;">Ludo Classic</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:3px;">রাউজান vs রাঙ্গুনিয়া vs খাগড়াছড়ি vs কক্সবাজার</div>
+    </div>
+    <div class="g-card" onclick="selectGame('snake')">
+      <span class="g-tag">1-4 Player</span>
+      <span class="g-icon">🐍</span>
+      <div style="font-weight:800; font-size:15px;">Snake & Ladder</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:3px;">সাপ-লুডু মজার বোর্ড গেম</div>
+    </div>
+    <div class="g-card" onclick="selectGame('hockey')">
+      <span class="g-tag">2 Player</span>
+      <span class="g-icon">🏒</span>
+      <div style="font-weight:800; font-size:15px;">Air Hockey</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:3px;">২ প্লেয়ার স্পিড গোল চ্যালেঞ্জ</div>
+    </div>
+    <div class="g-card" onclick="selectGame('ttt')">
+      <span class="g-tag">2 Player</span>
+      <span class="g-icon">❌⭕</span>
+      <div style="font-weight:800; font-size:15px;">Tic-Tac-Toe</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:3px;">নিয়ন কাটাকুটি বুদ্ধির খেলা</div>
+    </div>
+    <div class="g-card" style="grid-column: span 2;" onclick="selectGame('tap')">
+      <span class="g-tag">2 Player Battle</span>
+      <span class="g-icon">⚡</span>
+      <div style="font-weight:800; font-size:15px;">Reflex Tap Tug-of-War</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:3px;">দ্রুত ট্যাপ করে প্রতিপক্ষকে হারান (বড়দের চ্যালেঞ্জ)</div>
+    </div>
+  </div>
+
+  <!-- Website Promotions (ShykatMart.com & DiamondShopBD.com) -->
+  <div class="promo-grid">
+    <a href="https://shykatmart.com" target="_blank" class="promo-card" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);">
+      <div style="font-size:13px; font-weight:800; color:#38bdf8;">🛍 ShykatMart.com</div>
+      <div style="font-size:11px; color:#cbd5e1; margin-top:3px;">সেরা দামে গ্যাজেট ও ফ্যাশন কিনুন ➔</div>
+    </a>
+    <a href="https://diamondshopbd.com" target="_blank" class="promo-card" style="background:linear-gradient(135deg,#1e1b4b,#581c87);">
+      <div style="font-size:13px; font-weight:800; color:#facc15;">💎 DiamondShopBD</div>
+      <div style="font-size:11px; color:#cbd5e1; margin-top:3px;">গেম টপআপ ও গিফট কার্ড কিনুন ২৪/৭ ➔</div>
+    </a>
+  </div>
+
+  <!-- Support & Logout -->
+  <div class="card">
+    <div style="font-size:13px; font-weight:800; margin-bottom:8px; color:#fbbf24;">🎧 অফিসিয়াল সাপোর্ট ও কমিউনিটি</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+      <a href="https://t.me/ShykatAllinOneBot" target="_blank" style="text-decoration:none;"><button class="btn btn-blue" style="padding:10px; font-size:12.5px;">✈ Telegram Support</button></a>
+      <a href="https://wa.me/8801871682222" target="_blank" style="text-decoration:none;"><button class="btn btn-green" style="padding:10px; font-size:12.5px;">📞 WhatsApp Support</button></a>
+    </div>
+    <button class="btn btn-dark" style="padding:9px; font-size:12.5px; color:#f87171;" onclick="logoutGame()">লগআউট করুন</button>
+  </div>
+</div>
+<!-- Active Game Arena Screen -->
+<div id="gameScreen" class="hidden">
+  <div class="top-bar">
+    <button class="btn btn-dark" style="width:auto; padding:6px 12px; font-size:12px;" onclick="exitGame()">⬅ লবি</button>
+    <div style="text-align:center;">
+      <div id="gHeaderTitle" style="font-weight:800; font-size:14px; color:#fbbf24;">Ludo Classic</div>
+      <div id="gRoomBadge" style="font-size:11px; color:#38bdf8;">Offline Mode (Free)</div>
+    </div>
+    <div id="gTurnBadge" style="background:#ef4444; color:#fff; padding:5px 10px; border-radius:12px; font-size:11.5px; font-weight:800;">রাউজান</div>
+  </div>
+
+  <div style="padding:10px 8px; text-align:center;">
+    <canvas id="gameCanvas" width="360" height="360"></canvas>
+  </div>
+
+  <!-- Dice & Action Controls (For Ludo & Snake) -->
+  <div id="diceControls" class="card" style="text-align:center; margin-top:6px;">
+    <div id="gStatusTxt" style="font-size:13px; color:#e2e8f0; margin-bottom:10px; font-weight:700;">ছক্কা চালতে নিচের বাটনে চাপুন!</div>
+    <div style="display:flex; justify-content:center; align-items:center; gap:14px;">
+      <div id="diceBox" style="width:58px; height:58px; background:#fff; color:#0f172a; border-radius:14px; font-size:30px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(255,255,255,0.25);">🎲</div>
+      <button id="rollBtn" class="btn btn-gold" style="width:auto; padding:14px 28px; font-size:16px;" onclick="rollDiceAction()">🎲 ছক্কা চালুন</button>
+    </div>
+  </div>
+
+  <!-- Tap Tug-of-War Controls -->
+  <div id="tapControls" class="hidden" style="padding:10px 14px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <button class="btn" style="background:#ef4444; color:#fff; height:90px; font-size:18px;" ontouchstart="tapPush(0)" onclick="tapPush(0)">🔴 রাউজান<br>TAP FAST!</button>
+      <button class="btn" style="background:#3b82f6; color:#fff; height:90px; font-size:18px;" ontouchstart="tapPush(1)" onclick="tapPush(1)">🔵 কক্সবাজার<br>TAP FAST!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Mode Selection (Offline Free vs Online Coins) -->
+<div id="modeModal" class="modal hidden">
+  <div class="modal-box" style="text-align:center;">
+    <h3 id="selGameTitle" style="color:#fbbf24; margin-bottom:6px;">Ludo Classic</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">অফলাইনে খেলা একদম ফ্রি! অনলাইনে খেলতে <strong id="feeLabel">2</strong> কয়েন লাগবে।</p>
+
+    <div id="playerCountBox" style="margin-bottom:12px; text-align:left;">
+      <label style="font-size:12px; color:#cbd5e1;">অফলাইন প্লেয়ার সংখ্যা সিলেক্ট করুন:</label>
+      <select id="offlinePlayerCnt">
+        <option value="2">২ প্লেয়ার (রাউজান vs রাঙ্গুনিয়া)</option>
+        <option value="3">৩ প্লেয়ার (রাউজান vs রাঙ্গুনিয়া vs খাগড়াছড়ি)</option>
+        <option value="4">৪ প্লেয়ার (সবগুলো এরিনা)</option>
+      </select>
+    </div>
+
+    <button class="btn btn-green" style="margin-bottom:8px;" onclick="startOfflineGame()">🎮 Offline খেলুন (১০০% Free)</button>
+    <button class="btn btn-gold" style="margin-bottom:8px;" onclick="createOnlineRoom()">🌐 Create Online Room (<span id="feeBtnTxt">2</span> Coins)</button>
+    <button class="btn btn-dark" onclick="closeModal('modeModal')">বন্ধ করুন</button>
+  </div>
+</div>
+
+<!-- Modal: Join Online Room -->
+<div id="onlineJoinModal" class="modal hidden">
+  <div class="modal-box" style="text-align:center;">
+    <h3 style="color:#38bdf8; margin-bottom:8px;">🌐 অনলাইন রুমে জয়েন করুন</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">বন্ধুর দেওয়া ৪ ডিজিটের রুম কোডটি নিচে লিখুন:</p>
+    <input type="tel" id="joinCodeInp" maxlength="4" placeholder="৪ ডিজিটের রুম কোড (যেমন: 4829)" style="text-align:center; font-size:18px; letter-spacing:4px;">
+    <button class="btn btn-blue" style="margin-bottom:8px;" onclick="joinOnlineRoom()">রুমে প্রবেশ করুন ➔</button>
+    <button class="btn btn-dark" onclick="closeModal('onlineJoinModal')">বন্ধ করুন</button>
+  </div>
+</div>
+
+<!-- Modal: Online Coin Store -->
+<div id="storeModal" class="modal hidden">
+  <div class="modal-box">
+    <h3 style="color:#fbbf24; margin-bottom:4px;">🛒 Online Coin Store</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">কয়েন শুধুমাত্র অনলাইন ম্যাচ খেলার জন্য (১ কয়েন = ২ টাকা)। নিচের নম্বরে পেমেন্ট করে TrxID দিন:</p>
+    <select id="stMethod">
+      <option value="bKash Merchant">bKash Merchant (01609471814)</option>
+      <option value="Nagad Personal">Nagad Personal (01871152122)</option>
+      <option value="Rocket Personal">Rocket Personal (01607518848)</option>
+    </select>
+    <select id="stCoins">
+      <option value="10">১০ কয়েন — ২০ টাকা</option>
+      <option value="25">২৫ কয়েন — ৫০ টাকা</option>
+      <option value="50">৫০ কয়েন — ১০০ টাকা</option>
+      <option value="100">১০০ কয়েন — ২০০ টাকা</option>
+    </select>
+    <input type="text" id="stTrx" placeholder="Transaction ID (TrxID) লিখুন">
+    <button class="btn btn-gold" style="margin-bottom:8px;" onclick="buyCoinsSubmit()">কয়েন অর্ডার সাবমিট করুন</button>
+    <button class="btn btn-dark" onclick="closeModal('storeModal')">বন্ধ করুন</button>
+  </div>
+</div>
+<script>
+let PID = localStorage.getItem('cl_pid') || '';
+let AUTH_MODE = 'login';
+let PLAYER = null;
+let ONLINE_FEE = 2;
+let CUR_GAME = 'ludo';
+let IS_ONLINE = false;
+let ROOM_CODE = '';
+let MY_SLOT = 0;
+let SYNC_TIMER = null;
+
+const ARENAS = [
+  { name: 'রাউজান', color: '#ef4444', light: '#fecaca' },
+  { name: 'রাঙ্গুনিয়া', color: '#22c55e', light: '#bbf7d0' },
+  { name: 'খাগড়াছড়ি', color: '#eab308', light: '#fef08a' },
+  { name: 'কক্সবাজার', color: '#3b82f6', light: '#bfdbfe' }
+];
+
+window.onload = () => {
+  if (PID) loadProfile();
+  else document.getElementById('authScreen').classList.remove('hidden');
+};
+
+function toggleAuthMode() {
+  AUTH_MODE = AUTH_MODE === 'login' ? 'register' : 'login';
+  document.getElementById('authName').classList.toggle('hidden', AUTH_MODE === 'login');
+  document.getElementById('toggleAuthTxt').innerText = AUTH_MODE === 'login' ? 'নতুন অ্যাকাউন্ট খুলুন (১০ কয়েন ফ্রি!)' : 'আগেই অ্যাকাউন্ট আছে? লগইন করুন';
+}
+
+async function submitAuth() {
+  const res = await fetch('/api/auth', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      mode: AUTH_MODE,
+      name: document.getElementById('authName').value,
+      phone: document.getElementById('authPhone').value,
+      pin: document.getElementById('authPin').value
+    })
+  });
+  const d = await res.json();
+  if (!d.ok) return alert(d.msg);
+  PID = d.player_id;
+  localStorage.setItem('cl_pid', PID);
+  loadProfile();
+}
+
+function logoutGame() {
+  localStorage.removeItem('cl_pid');
+  location.reload();
+}
+
+async function loadProfile() {
+  const res = await fetch(`/api/profile/${PID}`);
+  const d = await res.json();
+  if (!d.ok) return logoutGame();
+  PLAYER = d.player;
+  ONLINE_FEE = d.online_fee || 2;
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('lobbyScreen').classList.remove('hidden');
+  document.getElementById('pName').innerText = PLAYER.name;
+  document.getElementById('pId').innerText = PLAYER.id;
+  document.getElementById('pWins').innerText = PLAYER.wins;
+  document.getElementById('pCoins').innerText = PLAYER.coins;
+  document.getElementById('feeLabel').innerText = ONLINE_FEE;
+  document.getElementById('feeBtnTxt').innerText = ONLINE_FEE;
+}
+
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+async function buyCoinsSubmit() {
+  const res = await fetch('/api/buy_coins', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      player_id: PID,
+      method: document.getElementById('stMethod').value,
+      coins: document.getElementById('stCoins').value,
+      trx_id: document.getElementById('stTrx').value
+    })
+  });
+  const d = await res.json();
+  alert(d.msg);
+  if (d.ok) {
+    document.getElementById('stTrx').value = '';
+    closeModal('storeModal');
+  }
+}
+
+function selectGame(g) {
+  CUR_GAME = g;
+  const titles = { ludo: '👑 Ludo Classic', snake: '🐍 Snake & Ladder', hockey: '🏒 Air Hockey 2P', ttt: '❌⭕ Tic-Tac-Toe 2P', tap: '⚡ Reflex Tap Battle' };
+  document.getElementById('selGameTitle').innerText = titles[g];
+  const isFourP = (g === 'ludo' || g === 'snake');
+  document.getElementById('playerCountBox').classList.toggle('hidden', !isFourP);
+  openModal('modeModal');
+}
+
+function startOfflineGame() {
+  IS_ONLINE = false;
+  ROOM_CODE = '';
+  MY_SLOT = 0;
+  closeModal('modeModal');
+  const cnt = (CUR_GAME === 'ludo' || CUR_GAME === 'snake') ? parseInt(document.getElementById('offlinePlayerCnt').value) : 2;
+  launchGameEngine(cnt);
+}
+
+async function createOnlineRoom() {
+  const res = await fetch('/api/room', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ action: 'create', player_id: PID, player_name: PLAYER.name, game_type: CUR_GAME })
+  });
+  const d = await res.json();
+  if (!d.ok) return alert(d.msg);
+  IS_ONLINE = true;
+  ROOM_CODE = d.room_code;
+  MY_SLOT = d.slot;
+  closeModal('modeModal');
+  loadProfile();
+  alert(`🌐 রুম তৈরি হয়েছে! রুম কোড: ${ROOM_CODE}\nবন্ধুকে এই কোডটি দিন জয়েন করার জন্য।`);
+  launchGameEngine(2);
+}
+
+async function joinOnlineRoom() {
+  const code = document.getElementById('joinCodeInp').value.trim();
+  if (code.length !== 4) return alert('৪ ডিজিটের রুম কোড দিন!');
+  const res = await fetch('/api/room', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ action: 'join', player_id: PID, player_name: PLAYER.name, room_code: code })
+  });
+  const d = await res.json();
+  if (!d.ok) return alert(d.msg);
+  CUR_GAME = d.game_type;
+  IS_ONLINE = true;
+  ROOM_CODE = d.room_code;
+  MY_SLOT = d.slot;
+  closeModal('onlineJoinModal');
+  loadProfile();
+  launchGameEngine(d.players.length);
+}
+
+function exitGame() {
+  if (SYNC_TIMER) clearInterval(SYNC_TIMER);
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('lobbyScreen').classList.remove('hidden');
+  loadProfile();
+}
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let G_STATE = {};
+let ANIM_ID = null;
+
+// Ludo 52-step outer track coordinates (15x15 grid)
+const LUDO_PATH = [
+  [1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],
+  [8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],
+  [13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],
+  [6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]
+];
+const LUDO_STARTS =;
+const LUDO_HOMES = [
+  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+  [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+  [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
+  [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]
+];
+const SAFE_CELLS =;
+
+// Snake & Ladder Jumps
+const SNAKES_LADDERS = {
+  4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92, // Ladders
+  27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41 // Snakes
+};
+
+function launchGameEngine(pCount) {
+  if (ANIM_ID) cancelAnimationFrame(ANIM_ID);
+  if (SYNC_TIMER) clearInterval(SYNC_TIMER);
+
+  document.getElementById('lobbyScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+
+  const titles = { ludo: '👑 Ludo Classic', snake: '🐍 Snake & Ladder', hockey: '🏒 Air Hockey 2P', ttt: '❌⭕ Tic-Tac-Toe 2P', tap: '⚡ Reflex Tap Battle' };
+  document.getElementById('gHeaderTitle').innerText = titles[CUR_GAME];
+  document.getElementById('gRoomBadge').innerText = IS_ONLINE ? `Online Room: ${ROOM_CODE} (You: ${ARENAS[MY_SLOT].name})` : 'Offline Mode (100% Free)';
+
+  const isBoard = (CUR_GAME === 'ludo' || CUR_GAME === 'snake');
+  document.getElementById('diceControls').classList.toggle('hidden', !isBoard);
+  document.getElementById('tapControls').classList.toggle('hidden', CUR_GAME !== 'tap');
+
+  if (CUR_GAME === 'ludo') {
+    G_STATE = {
+      pCount: pCount,
+      turn: 0,
+      dice: 0,
+      rolled: false,
+      tokens: [[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]]
+    };
+    updateTurnUI();
+    drawLudoBoard();
+  } else if (CUR_GAME === 'snake') {
+    G_STATE = { pCount: pCount, turn: 0, dice: 0, pos: [1, 1, 1, 1] };
+    updateTurnUI();
+    drawSnakeBoard();
+  } else if (CUR_GAME === 'ttt') {
+    G_STATE = { turn: 0, board: Array(9).fill(null) };
+    updateTurnUI();
+    drawTTTBoard();
+  } else if (CUR_GAME === 'tap') {
+    G_STATE = { score: 50, over: false };
+    updateTurnUI();
+    drawTapBoard();
+  } else if (CUR_GAME === 'hockey') {
+    initAirHockey();
+  }
+
+  if (IS_ONLINE && isBoard) {
+    SYNC_TIMER = setInterval(pullOnlineState, 2000);
+  }
+}
+
+function updateTurnUI() {
+  const a = ARENAS[G_STATE.turn || 0];
+  const badge = document.getElementById('gTurnBadge');
+  badge.innerText = a.name;
+  badge.style.background = a.color;
+  if (CUR_GAME === 'ludo' || CUR_GAME === 'snake') {
+    document.getElementById('gStatusTxt').innerText = `${a.name}-এর চাল! ছক্কায় চাপুন`;
+  }
+}
+
+async function pushOnlineState() {
+  if (!IS_ONLINE) return;
+  await fetch('/api/room', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ action: 'push_state', room_code: ROOM_CODE, state: G_STATE })
+  });
+}
+
+async function pullOnlineState() {
+  if (!IS_ONLINE) return;
+  const res = await fetch('/api/room', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ action: 'pull_state', room_code: ROOM_CODE })
+  });
+  const d = await res.json();
+  if (d.ok && d.state && d.state.turn !== undefined) {
+    G_STATE = d.state;
+    updateTurnUI();
+    if (CUR_GAME === 'ludo') drawLudoBoard();
+    if (CUR_GAME === 'snake') drawSnakeBoard();
+  }
+}
+
+async function declareWinner(slotIdx) {
+  const winName = ARENAS[slotIdx].name;
+  if (IS_ONLINE && slotIdx === MY_SLOT) {
+    await fetch('/api/room', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ action: 'win', player_id: PID, reward: ONLINE_FEE * 2 })
+    });
+    alert(`🏆 অভিনন্দন! ${winName} জয়ী হয়েছে এবং আপনি বোনাস কয়েন জিতেছেন!`);
+  } else {
+    alert(`🏆 অভিনন্দন! ${winName} এরিনা চ্যাম্পিয়ন হয়েছে!`);
+  }
+  exitGame();
+}
+
+function rollDiceAction() {
+  if (IS_ONLINE && G_STATE.turn !== MY_SLOT) return alert('এখন প্রতিপক্ষের চাল!');
+  if (CUR_GAME === 'ludo' && G_STATE.rolled) return alert('আগে বোর্ডের গুটি সিলেক্ট করুন!');
+
+  const val = Math.floor(Math.random() * 6) + 1;
+  document.getElementById('diceBox').innerText = ['⚀','⚁','⚂','⚃','⚄','⚅'][val - 1];
+  G_STATE.dice = val;
+
+  if (CUR_GAME === 'snake') {
+    let cur = G_STATE.pos[G_STATE.turn];
+    if (cur + val <= 100) {
+      cur += val;
+      if (SNAKES_LADDERS[cur]) {
+        const dest = SNAKES_LADDERS[cur];
+        document.getElementById('gStatusTxt').innerText = dest > cur ? `🪜 মই পেয়ে ${dest}-এ উঠেছেন!` : `🐍 সাপে কেটে ${dest}-এ নেমেছেন!`;
+        cur = dest;
+      }
+      G_STATE.pos[G_STATE.turn] = cur;
+    }
+    drawSnakeBoard();
+    if (cur === 100) return declareWinner(G_STATE.turn);
+    if (val !== 6) G_STATE.turn = (G_STATE.turn + 1) % G_STATE.pCount;
+    updateTurnUI();
+    pushOnlineState();
+  } else if (CUR_GAME === 'ludo') {
+    const myToks = G_STATE.tokens[G_STATE.turn];
+    const canMove = myToks.some(pos => (pos === -1 && val === 6) || (pos >= 0 && pos + val <= 56));
+    if (!canMove) {
+      document.getElementById('gStatusTxt').innerText = `${val} উঠেছে — কোনো চাল নেই!`;
+      setTimeout(() => {
+        G_STATE.turn = (G_STATE.turn + 1) % G_STATE.pCount;
+        G_STATE.rolled = false;
+        updateTurnUI();
+        pushOnlineState();
+      }, 800);
+      return;
+    }
+    G_STATE.rolled = true;
+    document.getElementById('gStatusTxt').innerText = `${val} উঠেছে! আপনার গুটিতে ট্যাপ করুন`;
+    drawLudoBoard();
+    pushOnlineState();
+  }
+}
+
+function getLudoCoord(pIdx, step) {
+  if (step === -1) return null;
+  if (step === 56) return;
+  if (step >= 50) return LUDO_HOMES[pIdx][step - 50];
+  const globalIdx = (LUDO_STARTS[pIdx] + step) % 52;
+  return LUDO_PATH[globalIdx];
+}
+
+function drawLudoBoard() {
+  const s = 24; // 15 * 24 = 360
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 360, 360);
+
+  // 4 Corner Homes (Raozan, Rangunia, Khagrachari, Cox's Bazar)
+  const homes = [
+    { x: 0, y: 0, c: ARENAS[0].color, lbl: 'রাউজান' },
+    { x: 9*s, y: 0, c: ARENAS[1].color, lbl: 'রাঙ্গুনিয়া' },
+    { x: 9*s, y: 9*s, c: ARENAS[2].color, lbl: 'খাগড়াছড়ি' },
+    { x: 0, y: 9*s, c: ARENAS[3].color, lbl: 'কক্সবাজার' }
+  ];
+  homes.forEach(h => {
+    ctx.fillStyle = h.c;
+    ctx.fillRect(h.x, h.y, 6*s, 6*s);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(h.x + s, h.y + s, 4*s, 4*s);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(h.lbl, h.x + 3*s, h.y + 5.6*s);
+  });
+
+  // Home stretches
+  for (let i = 1; i <= 5; i++) {
+    ctx.fillStyle = ARENAS[0].color; ctx.fillRect(i*s, 7*s, s, s);
+    ctx.fillStyle = ARENAS[1].color; ctx.fillRect(7*s, i*s, s, s);
+    ctx.fillStyle = ARENAS[2].color; ctx.fillRect((14-i)*s, 7*s, s, s);
+    ctx.fillStyle = ARENAS[3].color; ctx.fillRect(7*s, (14-i)*s, s, s);
+  }
+
+  // Safe Stars
+  SAFE_CELLS.forEach(idx => {
+    const [gx, gy] = LUDO_PATH[idx];
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(gx*s, gy*s, s, s);
+  });
+
+  // Grid lines
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 0.8;
+  for (let i = 0; i <= 15; i++) {
+    ctx.beginPath(); ctx.moveTo(i*s, 0); ctx.lineTo(i*s, 360); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i*s); ctx.lineTo(360, i*s); ctx.stroke();
+  }
+
+  // Center Crown
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(6*s, 6*s, 3*s, 3*s);
+  ctx.fillStyle = '#000';
+  ctx.font = '20px sans-serif';
+  ctx.fillText('👑', 7.5*s, 7.8*s);
+
+  // Draw Tokens
+  const baseOffsets = [
+    [[1.8,1.8],[4.2,1.8],[1.8,4.2],[4.2,4.2]],
+    [[10.8,1.8],[13.2,1.8],[10.8,4.2],[13.2,4.2]],
+    [[10.8,10.8],[13.2,10.8],[10.8,13.2],[13.2,13.2]],
+    [[1.8,10.8],[4.2,10.8],[1.8,13.2],[4.2,13.2]]
+  ];
+  for (let p = 0; p < G_STATE.pCount; p++) {
+    G_STATE.tokens[p].forEach((step, tIdx) => {
+      let cx, cy;
+      if (step === -1) {
+        cx = baseOffsets[p][tIdx][0] * s;
+        cy = baseOffsets[p][tIdx][1] * s;
+      } else {
+        const [gx, gy] = getLudoCoord(p, step);
+        cx = gx * s + s/2;
+        cy = gy * s + s/2;
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.fillStyle = ARENAS[p].color;
+      ctx.fill();
+      ctx.lineWidth = (G_STATE.rolled && G_STATE.turn === p) ? 3 : 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+    });
+  }
+}
+function drawSnakeBoard() {
+  const s = 36;
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      const num = (9 - r) * 10 + ((9 - r) % 2 === 0 ? c + 1 : 10 - c);
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#fef3c7' : '#e0f2fe';
+      ctx.fillRect(c * s, r * s, s, s);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(c * s, r * s, s, s);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(num, c * s + 3, r * s + 12);
+    }
+  }
+
+  function numToXY(n) {
+    const idx = n - 1;
+    const rowFromBot = Math.floor(idx / 10);
+    const r = 9 - rowFromBot;
+    const col = rowFromBot % 2 === 0 ? (idx % 10) : (9 - (idx % 10));
+    return [col * s + s/2, r * s + s/2];
+  }
+
+  // Draw Snakes & Ladders lines
+  Object.entries(SNAKES_LADDERS).forEach(([from, to]) => {
+    const [x1, y1] = numToXY(parseInt(from));
+    const [x2, y2] = numToXY(parseInt(to));
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = parseInt(to) > parseInt(from) ? '#16a34a' : '#dc2626';
+    ctx.stroke();
+  });
+
+  for (let p = 0; p < G_STATE.pCount; p++) {
+    const [px, py] = numToXY(G_STATE.pos[p]);
+    ctx.beginPath();
+    ctx.arc(px + (p - 1.5)*4, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = ARENAS[p].color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function drawTTTBoard() {
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 360, 360);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 4;
+  [120, 240].forEach(p => {
+    ctx.beginPath(); ctx.moveTo(p, 15); ctx.lineTo(p, 345); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(15, p); ctx.lineTo(345, p); ctx.stroke();
+  });
+  G_STATE.board.forEach((cell, i) => {
+    if (cell === null) return;
+    const cx = (i % 3) * 120 + 60;
+    const cy = Math.floor(i / 3) * 120 + 75;
+    ctx.font = 'bold 54px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = cell === 0 ? '#ef4444' : '#22c55e';
+    ctx.fillText(cell === 0 ? 'X' : 'O', cx, cy);
+  });
+}
+
+function drawTapBoard() {
+  const split = (G_STATE.score / 100) * 360;
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(0, 0, split, 360);
+  ctx.fillStyle = '#3b82f6';
+  ctx.fillRect(split, 0, 360 - split, 360);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(split - 3, 0, 6, 360);
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🔴 রাউজান vs কক্সবাজার 🔵', 180, 185);
+}
+
+function tapPush(side) {
+  if (G_STATE.over) return;
+  G_STATE.score += (side === 0 ? 4 : -4);
+  drawTapBoard();
+  if (G_STATE.score >= 100) { G_STATE.over = true; declareWinner(0); }
+  if (G_STATE.score <= 0) { G_STATE.over = true; declareWinner(3); }
+}
+
+function initAirHockey() {
+  const hk = { px: 180, py: 180, vx: 3.5, vy: 4.2, p1: 180, p2: 180, s1: 0, s2: 0 };
+  G_STATE = hk;
+  function loop() {
+    if (CUR_GAME !== 'hockey') return;
+    hk.px += hk.vx; hk.py += hk.vy;
+    if (hk.px < 14 || hk.px > 346) hk.vx *= -1;
+    if (hk.py < 42 && Math.abs(hk.px - hk.p2) < 42) { hk.vy = Math.abs(hk.vy) * 1.04; }
+    if (hk.py > 318 && Math.abs(hk.px - hk.p1) < 42) { hk.vy = -Math.abs(hk.vy) * 1.04; }
+    if (hk.py < 0) { hk.s1++; hk.px = 180; hk.py = 180; hk.vy = 4; }
+    if (hk.py > 360) { hk.s2++; hk.px = 180; hk.py = 180; hk.vy = -4; }
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 360, 360);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 180); ctx.lineTo(360, 180); ctx.stroke();
+    ctx.beginPath(); ctx.arc(180, 180, 45, 0, Math.PI*2); ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`রাঙ্গুনিয়া: ${hk.s2}`, 12, 168);
+    ctx.fillText(`রাউজান: ${hk.s1}`, 12, 202);
+
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(hk.p2 - 38, 22, 76, 14);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(hk.p1 - 38, 324, 76, 14);
+    ctx.beginPath(); ctx.arc(hk.px, hk.py, 13, 0, Math.PI*2); ctx.fillStyle = '#facc15'; ctx.fill();
+
+    if (hk.s1 >= 5) return declareWinner(0);
+    if (hk.s2 >= 5) return declareWinner(1);
+    ANIM_ID = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+canvas.addEventListener('touchmove', e => {
+  if (CUR_GAME !== 'hockey') return;
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  for (let t of e.touches) {
+    const tx = t.clientX - rect.left;
+    const ty = t.clientY - rect.top;
+    if (ty > 180) G_STATE.p1 = Math.max(40, Math.min(320, tx));
+    else G_STATE.p2 = Math.max(40, Math.min(320, tx));
+  }
+}, { passive: false });
+
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  if (CUR_GAME === 'ttt') {
+    const idx = Math.floor(y / 120) * 3 + Math.floor(x / 120);
+    if (G_STATE.board[idx] !== null) return;
+    G_STATE.board[idx] = G_STATE.turn;
+    drawTTTBoard();
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    if (wins.some(w => w.every(i => G_STATE.board[i] === G_STATE.turn))) return declareWinner(G_STATE.turn);
+    if (!G_STATE.board.includes(null)) { alert('🤝 ম্যাচ ড্র হয়েছে!'); return exitGame(); }
+    G_STATE.turn = 1 - G_STATE.turn;
+    updateTurnUI();
+  } else if (CUR_GAME === 'ludo' && G_STATE.rolled) {
+    const s = 24, p = G_STATE.turn, val = G_STATE.dice;
+    const baseOffsets = [
+      [[1.8,1.8],[4.2,1.8],[1.8,4.2],[4.2,4.2]],
+      [[10.8,1.8],[13.2,1.8],[10.8,4.2],[13.2,4.2]],
+      [[10.8,10.8],[13.2,10.8],[10.8,13.2],[13.2,13.2]],
+      [[1.8,10.8],[4.2,10.8],[1.8,13.2],[4.2,13.2]]
+    ];
+    for (let tIdx = 0; tIdx < 4; tIdx++) {
+      const step = G_STATE.tokens[p][tIdx];
+      let cx, cy;
+      if (step === -1) { cx = baseOffsets[p][tIdx][0]*s; cy = baseOffsets[p][tIdx][1]*s; }
+      else { const [gx, gy] = getLudoCoord(p, step); cx = gx*s + s/2; cy = gy*s + s/2; }
+      if (Math.hypot(x - cx, y - cy) < 22) {
+        if (step === -1 && val === 6) G_STATE.tokens[p][tIdx] = 0;
+        else if (step >= 0 && step + val <= 56) G_STATE.tokens[p][tIdx] += val;
+        else return;
+
+        G_STATE.rolled = false;
+        drawLudoBoard();
+        if (G_STATE.tokens[p].every(st => st === 56)) return declareWinner(p);
+        if (val !== 6) G_STATE.turn = (G_STATE.turn + 1) % G_STATE.pCount;
+        updateTurnUI();
+        pushOnlineState();
+        break;
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
