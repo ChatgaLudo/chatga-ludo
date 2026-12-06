@@ -5,7 +5,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 BOT_TOKEN = "9069503151:AAH7l3BHW5ghxCeq5xwo1jh0OLuOhtS3uqU"
 ADMIN_ID = 7086003511
-GAME_URL = "https://onrender.com"
+GAME_URL = "https://chatga-ludo.onrender.com"
 DB_PATH = "chatgaludo.db"
 
 bot = telebot.TeleBot(BOT_TOKEN)
