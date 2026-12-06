@@ -221,7 +221,7 @@ def api_room():
 def tg_start(m):
     mk = InlineKeyboardMarkup()
     mk.add(InlineKeyboardButton("👑 Play CHATGA LUDO & 2P Games", web_app=WebAppInfo(url=GAME_URL)))
-    mk.add(InlineKeyboardButton("🌐 Open in Browser / App", url=GAME_URL))
+    mk.add(InlineKeyboardButton("🤖 Download Chatga Ludo App", url=GAME_URL))
 
     if m.from_user.id != ADMIN_ID:
         bot.reply_to(m, "👑 **স্বাগতম CHATGA LUDO-তে!**\nরাউজান, রাঙ্গুনিয়া, খাগড়াছড়ি ও কক্সবাজার এরিনায় লুডু, সাপ-লুডু ও ২ প্লেয়ার চ্যালেঞ্জ খেলতে নিচের বাটনে চাপুন:", parse_mode="Markdown", reply_markup=mk)
