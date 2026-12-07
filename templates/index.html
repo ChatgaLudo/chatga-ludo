@@ -392,14 +392,14 @@ const LUDO_PATH = [
   [13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],
   [6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]
 ];
-const LUDO_STARTS =;
+const LUDO_STARTS = new Array(0, 13, 26, 39);
 const LUDO_HOMES = [
   [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
   [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
   [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]
 ];
-const SAFE_CELLS =;
+const SAFE_CELLS = new Array(0, 8, 13, 21, 26, 34, 39, 47);
 
 // Snake & Ladder Jumps
 const SNAKES_LADDERS = {
@@ -548,7 +548,7 @@ function rollDiceAction() {
 
 function getLudoCoord(pIdx, step) {
   if (step === -1) return null;
-  if (step === 56) return;
+  if (step === 56) return new Array(7, 7);
   if (step >= 50) return LUDO_HOMES[pIdx][step - 50];
   const globalIdx = (LUDO_STARTS[pIdx] + step) % 52;
   return LUDO_PATH[globalIdx];
